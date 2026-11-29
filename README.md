@@ -1,7 +1,7 @@
 # MCU 8051 IDE on openSUSE Tumbleweed
 
 <p align="center">
-  <img src="8051IDE.png" alt="The ide for the 8051, 52 and other devices " width="400">
+  <img src="8051IDE.png" alt="The ide for the 8051, 52 and other devices ">
 </p>
 
 
