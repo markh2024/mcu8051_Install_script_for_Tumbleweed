@@ -7,6 +7,10 @@
 
 ## Where to obtain the package from 
 
+Download link for the mcu8051ide cab be obtained from https://sourceforge.net/projects/mcu8051ide
+
+Download this  from the above link  and place this in the same folder as this bash script 
+
 
 A practical guide to preparing **MCU 8051 IDE 1.4.9** on openSUSE
 Tumbleweed, including Tcl/Tk dependencies, the TclSignal library, two
