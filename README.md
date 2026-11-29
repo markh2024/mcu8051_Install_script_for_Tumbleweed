@@ -1,4 +1,10 @@
 # MCU 8051 IDE on openSUSE Tumbleweed
+## This solves the issues  for the 8051 development board sold by Temu and AliExpress
+<p align="center">
+  <img src="8052RCU.avif" alt="The Development Board ">
+</p>
+
+
 
 <p align="center">
   <img src="8051IDE.png" alt="The ide for the 8051, 52 and other devices " width="500">
@@ -7,9 +13,10 @@
 
 ## Where to obtain the package from 
 
-Download link for the mcu8051ide cab be obtained from https://sourceforge.net/projects/mcu8051ide
+Download link for the mcu8051ide can  be obtained from https://sourceforge.net/projects/mcu8051ide
 
 Download this  from the above link  and place this in the same folder as this bash script 
+
 
 
 A practical guide to preparing **MCU 8051 IDE 1.4.9** on openSUSE
