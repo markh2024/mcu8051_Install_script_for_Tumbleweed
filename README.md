@@ -1,5 +1,13 @@
 # MCU 8051 IDE on openSUSE Tumbleweed
 
+<p align="center">
+  <img src="8051IDE.png" alt="The ide for the 8051, 52 and other devices " width="400">
+</p>
+
+
+## Where to obtain the package from 
+
+
 A practical guide to preparing **MCU 8051 IDE 1.4.9** on openSUSE
 Tumbleweed, including Tcl/Tk dependencies, the TclSignal library, two
 Tcl package-version compatibility corrections, and a patch for the
