@@ -1,7 +1,7 @@
 # MCU 8051 IDE on openSUSE Tumbleweed
 ## This solves the issues  for the 8051 development board sold by Temu and AliExpress
 <p align="center">
-  <img src="8052RCU.avif" alt="The Development Board ">
+  <img src="mcudev.jpg" alt="The Development Board ">
 </p>
 
 
