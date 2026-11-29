@@ -1,0 +1,17 @@
+--- a/lib/main.tcl
++++ b/lib/main.tcl
+@@ -787,10 +787,12 @@
+ 		exit 1
+ 	}
+
+-	if {$::TCLX_AVAILABLE} {
++	# Tclx and Signal both define a "signal" command and whichever loads last wins,
++	# so choose the syntax by trying it, not by which library is supposed to be present.
++	if {[catch {
+ 		signal trap SIGINT	{signal_handler SIGINT}
+ 		signal trap SIGTERM	{signal_handler SIGTERM}
+-	} else {
++	}]} {
+ 		signal add SIGINT	{signal_handler SIGINT}
+ 		signal add SIGTERM	{signal_handler SIGTERM}
+ 	}
