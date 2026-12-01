@@ -1,37 +1,19 @@
 # MCU 8051 IDE on openSUSE Tumbleweed
-## This solves the issues  for the 8051 development board sold by Temu and AliExpress
-<p align="center">
-  <img src="mcudev.jpg" alt="The Development Board ">
-</p>
 
+A practical guide for installer release **3.0.9** and installing/configuring **MCU 8051 IDE 1.4.9**
+on openSUSE Tumbleweed and Debian-family systems. The Bash installer can
+download and extract the official SourceForge source archive, install or
+check Tcl/Tk dependencies, build TclSignal, apply the Tcl package-version
+compatibility corrections, test and apply the Tclx/Signal compatibility
+patch, create the launcher/symbolic link, and check SDCC.
 
+The utility also retains its RPM/DEB package-conversion functions using
+`alien`.
 
-<p align="center">
-  <img src="8051IDE.png" alt="The ide for the 8051, 52 and other devices " width="500">
-</p>
-
-
-## Where to obtain the package from 
-
-Download link for the mcu8051ide can  be obtained from https://sourceforge.net/projects/mcu8051ide
-
-Download this  from the above link  and place this in the same folder as this bash script 
-
-
-
-A practical guide to preparing **MCU 8051 IDE 1.4.9** on openSUSE
-Tumbleweed, including Tcl/Tk dependencies, the TclSignal library, two
-Tcl package-version compatibility corrections, and a patch for the
-Tclx/Signal command conflict.
-
-This repository also contains a Bash utility for RPM/DEB package
-conversion using `alien`.
-
-> **Important scope note:** `8051Install.sh` does not download, compile,
-> or install MCU 8051 IDE itself. It installs/checks supporting Tcl/Tk
-> components, builds and installs TclSignal, and repairs an existing MCU
-> 8051 IDE source tree. You must obtain and build/install MCU 8051 IDE
-> separately using its own project instructions.
+> **Important:** the installer prepares the source installation and its
+> runtime dependencies. It does not claim to compile MCU 8051 IDE into a
+> native binary; the IDE is launched through its Tcl entry point and the
+> source tree's `mcu8051ide` launcher.
 
 ## Contents
 
@@ -75,22 +57,31 @@ requests that package name while the extension's actual package is
 
 ### 2. Tcl package version requirements need adjusting
 
-The IDE source contains package requirements that can reject compatible
-package versions because of the way the version requirement is
-expressed.
+The IDE 1.4.9 source has two separate version checks. The startup code
+uses `package require`, while `--check-libraries` reads its expected
+versions from the `LIBRARIES_TO_LOAD` list in `lib/main.tcl`. Updating
+only the startup requirements is insufficient: the library checker
+would continue to request the original versions and report failures.
 
-From the root of the MCU 8051 IDE source tree, the corrections are:
+The installer therefore updates both places. The two startup requirement
+corrections are:
 
 ``` bash
 sed -i 's/package require img::png 1\.3/package require img::png 1.3-/' lib/main.tcl
 sed -i 's/package require Itcl 3\.4/package require Itcl 3.4-/' lib/cli.tcl
 ```
 
-The trailing hyphen is intentional. It changes the Tcl package version
-constraint used by `package require`.
+The trailing hyphen is intentional Tcl package-version syntax: it
+accepts the specified version and compatible later versions. For example,
+this permits the installed Itcl 4.3.7 and img::png 2.1.0 packages to
+satisfy the IDE's older minimum requirements of 3.4 and 1.3.
 
-The installer makes timestamped backups of both files before changing
-them and checks whether each correction is already present.
+The installer also changes the corresponding entries in
+`LIBRARIES_TO_LOAD` from `{Itcl 3.4}` and `{img::png 1.3}` to
+`{Itcl 3.4-}` and `{img::png 1.3-}`. This is the crucial correction for
+`./mcu8051ide --check-libraries`. The repair is idempotent and normalises
+the suffix to exactly one hyphen. Timestamped backups are made before
+source files are changed.
 
 ### 3. Tclx and Signal can provide incompatible `signal` commands
 
@@ -108,18 +99,20 @@ relying on the library-presence flag.
 
 ## Repository contents
 
-Keep the installer and patch together in the same directory:
+Keep the installer, Signal patch and documentation together where
+convenient:
 
 ``` text
 8051Install/
 ├── 8051Install.sh
 ├── mcu8051ide-signal.patch
-└── README.md
+├── README.md
+└── REPORT.md
 ```
 
-The script locates its companion patch relative to the script's own
-location. Do not move the patch into a different directory unless you
-also change the script.
+The repair menu asks for the Signal patch path. The default path is the
+previously used location under `$HOME/tmp/TestingCode/`, but you can enter
+another existing patch path at the prompt.
 
 ## Requirements
 
@@ -181,11 +174,15 @@ root ownership.
 
 ## Obtaining MCU 8051 IDE
 
-Obtain the MCU 8051 IDE 1.4.9 source archive or source tree from the
-project's trusted distribution source and extract it into your home
-directory.
+The installer downloads the official MCU 8051 IDE 1.4.9 source archive
+from SourceForge using this project download endpoint:
 
-The repair option assumes this default directory:
+```text
+https://downloads.sourceforge.net/project/mcu8051ide/mcu8051ide/1.4.9/mcu8051ide-1.4.9.tar.gz
+```
+
+It verifies the archive checksum before extracting the source tree. The
+default installation directory is:
 
 ``` text
 $HOME/mcu8051ide-1.4.9/
@@ -204,31 +201,36 @@ If your source tree is elsewhere, the repair option asks for its
 location. Enter the directory containing `lib/`, not the `lib/`
 directory itself.
 
-**The repair operation does not compile or install the IDE.** After
-dependencies and source corrections are complete, follow the
-build/install instructions supplied with the MCU 8051 IDE source
-distribution.
+The installer prepares the source tree and creates the launcher used to
+start the Tcl application. It does not compile MCU 8051 IDE into a native
+binary. The IDE is launched from its source tree using `tclsh` and
+`lib/main.tcl`.
 
 ## Installing Tcl/Tk dependencies
 
-Start `8051Install.sh`, then choose:
+Start `8051Install.sh`. Main-menu option **2 — Tcl/Tk package and Signal
+maintenance** opens the maintenance submenu. Its relevant actions are:
 
-1.  **Check & install MCU 8051 IDE Tcl/Tk dependencies**
-2.  **Install all missing standard packages**
+-   **2:** Install missing standard Tcl/Tk packages.
+-   **3:** Build/install the Signal Tcl extension.
+-   **4:** Check Tcl/Tk packages.
+-   **6:** Apply Tcl version fixes and test/apply the Signal patch.
+
+Main-menu option **1** runs the complete first-install workflow.
 
 The package check tests the package names and minimum versions listed in
 the script:
 
-  Tcl package     Requirement checked openSUSE package mapping
-  ------------- --------------------- -----------------------------
-  `BWidget`                     `1.8` `bwidget`
-  `Itcl`                       `3.4-` `itcl`
-  `md5`                         `2.0` `tcllib`
-  `Tk`                          `8.5` `tk`
-  `img::png`                   `1.3-` `tkimg`
-  `tdom`                        `0.8` `tdom`
-  `Signal`                      `1.4` Built from TclSignal source
-  `Tcl`                         `8.2` `tcl`
+| Tcl package | Minimum version checked | openSUSE package / source |
+|---|---:|---|
+| `BWidget` | `1.8` | `bwidget` |
+| `Itcl` | `3.4-` | `itcl` |
+| `md5` | `2.0` | `tcllib` |
+| `Tk` | `8.5` | `tk` |
+| `img::png` | `1.3-` | `tkimg` |
+| `tdom` | `0.8` | `tdom` |
+| `Signal` | `1.4` | Built from TclSignal source |
+| `Tcl` | `8.2` | `tcl` |
 
 The Tcl package checker runs `package require` for each entry. Some
 Tk-based packages cannot fully load in a terminal session without an X
@@ -300,11 +302,15 @@ Use the actual directory reported by the script on your machine.
 
 ## Repairing the MCU 8051 IDE source tree
 
-In the Tcl/Tk dependency menu choose:
+From the main menu, option **1** runs the complete guided installation:
+SourceForge download/extraction, Tcl/Tk package installation, TclSignal
+build, source compatibility repairs, Signal patch, launcher/symbolic link,
+and SDCC setup. The Tcl/Tk maintenance submenu also provides a separate
+**Apply Tcl version fixes and test/apply Signal patch** operation (option
+6) for an existing installation.
 
-**Apply MCU 8051 IDE source fixes and Signal compatibility patch**
-
-The script asks for the MCU 8051 IDE source directory. The default is:
+The repair operation asks for the MCU 8051 IDE source directory. The
+default is:
 
 ``` text
 $HOME/mcu8051ide-1.4.9
@@ -315,8 +321,9 @@ Before editing, it verifies:
 -   The selected directory exists.
 -   `lib/main.tcl` exists.
 -   `lib/cli.tcl` exists.
--   `mcu8051ide-signal.patch` is present beside the installer.
--   The `patch` command is installed.
+-   The Signal patch path supplied at the prompt exists.
+-   The `patch` command is installed (the installer can offer to install
+    it when missing).
 
 It then creates timestamped copies of the two Tcl files, for example:
 
@@ -325,9 +332,16 @@ lib/main.tcl.bak.20261129-183000
 lib/cli.tcl.bak.20261129-183000
 ```
 
-The two version corrections are applied only when the original
-requirement is found. If the corrected requirement is already present,
-the script reports that no change is needed. If neither expected form is
+The four version corrections cover both runtime package loading and
+the library checker's `LIBRARIES_TO_LOAD` list:
+
+-   `lib/main.tcl`: `package require img::png 1.3-`
+-   `lib/cli.tcl`: `package require Itcl 3.4-`
+-   `lib/main.tcl`: `{img::png 1.3-}` in `LIBRARIES_TO_LOAD`
+-   `lib/main.tcl`: `{Itcl 3.4-}` in `LIBRARIES_TO_LOAD`
+
+Already-correct entries are left alone. The installer also avoids
+creating a double-hyphen suffix. If an expected source entry cannot be
 found, it stops rather than guessing at a different source layout.
 
 Next it checks whether the Signal compatibility patch appears to have
@@ -579,68 +593,82 @@ required.
 
 ## Installer flow chart
 
-The following Mermaid flow chart describes the menu structure and the
-main MCU 8051 IDE dependency/repair workflow. The RPM/DEB conversion
-path is shown separately because it is an independent function of the
-same script.
+The following Mermaid flow chart describes the main installation and
+maintenance workflows. Option 1 performs the complete installation
+sequence; the Tcl/Tk submenu exposes the individual maintenance actions.
+The RPM/DEB conversion path is shown separately because it is an
+independent function of the same script.
 
 ``` mermaid
 flowchart TD
     A([Start 8051Install.sh]) --> B[Display banner and main menu]
     B --> C{Main menu choice}
 
-    C -->|MCU 8051 IDE dependencies| D[Check for tclsh]
-    D --> E{tclsh available?}
-    E -->|No| F[Try to install tcl and tk]
-    F --> G{tclsh now available?}
-    G -->|No| H[Report error and return]
-    G -->|Yes| I[Check Tcl/Tk package versions]
-    E -->|Yes| I
+    C -->|1 Complete IDE installation| D[Download and extract IDE source]
+    D --> E[Install/check Tcl/Tk dependencies]
+    E --> F[Build/install TclSignal]
+    F --> G[Apply version fixes and test/apply Signal patch]
+    G --> H[Create launcher and symbolic link]
+    H --> I[Check/install SDCC and configure PATH]
+    I --> B
 
-    I --> J{Dependency menu choice}
-    J -->|Install standard packages| K[Map Tcl packages to zypper packages]
-    K --> L[Install missing standard packages]
-    L --> I
+    C -->|2 Tcl/Tk maintenance submenu| J[Check for tclsh]
+    C -->|3 Check/install SDCC| SDCC[Check SDCC and configure PATH]
+    SDCC --> B
+    C -->|4 Check IDE soft link| LINK[Check IDE symbolic link]
+    LINK --> B
+    C -->|5 Launch IDE| LAUNCH[Launch MCU 8051 IDE]
+    LAUNCH --> B
+    J --> K{tclsh available?}
+    K -->|No| L[Try to install tcl and tk]
+    L --> M{tclsh now available?}
+    M -->|No| N[Report error and return]
+    M -->|Yes| O[Check Tcl/Tk package versions]
+    K -->|Yes| O
 
-    J -->|Build Signal| M[Install build tools]
-    M --> N[Clone wjoye/tclsignal]
-    N --> O[Configure against Tcl]
-    O --> P[Compile and install]
-    P --> Q[Create Signal 1.4 package alias]
-    Q --> R[Test package require Signal]
-    R --> I
+    O --> P{Dependency menu choice}
+    P -->|Install standard packages| Q[Map Tcl packages to distro packages]
+    Q --> R[Install missing standard packages]
+    R --> O
 
-    J -->|Repair IDE source| S[Ask for IDE source directory]
-    S --> T[Check main.tcl cli.tcl and patch file]
-    T --> U[Back up Tcl source files]
-    U --> V[Correct img::png and Itcl requirements]
-    V --> W{Signal patch already present?}
-    W -->|Yes| I
-    W -->|No| X[Run patch dry run]
-    X --> Y{Dry run succeeds?}
-    Y -->|No| Z[Report failure; do not apply patch]
-    Y -->|Yes| AA[Apply patch -p1]
-    AA --> AB[Report source repairs complete]
-    AB --> I
+    P -->|Build Signal| S[Install build tools]
+    S --> T[Clone wjoye/tclsignal]
+    T --> U[Configure against Tcl]
+    U --> V[Compile and install]
+    V --> W[Create Signal 1.4 package alias]
+    W --> X[Test package require Signal]
+    X --> O
 
-    J -->|Create tclsh8.5 symlink| AC[Create compatibility symlink if absent]
-    AC --> I
-    J -->|Recheck| I
-    J -->|Return| B
+    P -->|Repair IDE source| Y[Ask for IDE source directory and patch path]
+    Y --> Z[Back up Tcl source files]
+    Z --> AA[Correct startup requirements and LIBRARIES_TO_LOAD]
+    AA --> AB{Signal patch already present?}
+    AB -->|Yes| O
+    AB -->|No| AC[Run patch dry run]
+    AC --> AD{Dry run succeeds?}
+    AD -->|No| AE[Report failure; do not apply patch]
+    AD -->|Yes| AF[Apply patch -p1]
+    AF --> AG[Verify all four version fixes and Signal patch]
+    AG --> O
 
-    C -->|Check Alien tools| AD[Check Alien and helper commands]
-    AD --> AE[Install missing tools or offer repository setup]
-    AE --> B
+    P -->|Create tclsh8.5 symlink| AH[Create compatibility symlink if absent]
+    AH --> O
+    P -->|Recheck| O
+    P -->|Return| B
 
-    C -->|Convert DEB/RPM| AF[Check conversion tools]
-    AF --> AG[Ask for package path and validate extension]
-    AG --> AH[Choose conversion direction and options]
-    AH --> AI[Run alien and save log in 8051_IDE]
-    AI --> B
+    C -->|Check Alien tools| AJ[Check Alien and helper commands]
+    AJ --> AK[Install missing tools or offer repository setup]
+    AK --> B
+
+    C -->|Convert DEB/RPM| AL[Check conversion tools]
+    AL --> AM[Ask for package path and validate extension]
+    AM --> AN[Choose conversion direction and options]
+    AN --> AO[Run alien and save log in 8051_IDE]
+    AO --> B
 
     C -->|Exit| END([Exit])
-    H --> B
-    Z --> I
+    N --> B
+    AE --> O
 ```
 
 ## Complete script explanation
@@ -884,16 +912,14 @@ this compatibility arrangement is suitable.
 
 ### 11. Tcl dependency menu
 
-`tcl_deps_menu()` first checks for `tclsh`, then repeatedly:
+`tcl_menu()` provides the Tcl/Tk and IDE maintenance submenu:
 
-1.  Checks the Tcl packages.
-2.  Displays the dependency actions.
-3.  Runs the selected operation.
-4.  Returns to the package check/menu.
-
-The menu allows the user to install standard packages, build Signal,
-repair the IDE source tree, create the optional symlink, recheck
-dependencies, or return to the main menu.
+The submenu allows the user to install standard packages, build Signal,
+check dependencies, repair the IDE source tree, check the IDE symbolic
+link, check/install SDCC, create the optional `tclsh8.5` compatibility
+link, launch the IDE, or return to the main menu. Main-menu option 1
+runs the complete first-install sequence without requiring the user to
+select each step individually.
 
 ### 12. Alien and package-conversion helpers
 
@@ -965,16 +991,18 @@ chmod +x 8051Install.sh
 ./8051Install.sh
 ```
 
-Recommended MCU 8051 IDE preparation order:
+Recommended first-install procedure:
 
-1.  Choose the Tcl/Tk dependency menu.
-2.  Install missing standard packages.
-3.  Build and install TclSignal from the specified GitHub repository.
-4.  Apply the source fixes and Signal compatibility patch.
-5.  Re-run the package check.
-6.  Build/install MCU 8051 IDE using the instructions supplied with its
-    source distribution.
-7.  Launch it from the graphical desktop and test normal operation.
+1.  Choose **1 — Download/install MCU 8051 IDE** from the main menu.
+2.  Follow the prompts for dependencies and the Signal patch path.
+3.  Allow the installer to download and verify the SourceForge archive,
+    install/check Tcl/Tk packages, build TclSignal, repair the source,
+    create the launcher/symbolic link, and check SDCC.
+4.  If you are repairing an existing installation instead, use the
+    Tcl/Tk maintenance submenu and choose option **6 — Apply Tcl version
+    fixes and test/apply Signal patch**.
+5.  Run `./mcu8051ide --check-libraries` from the IDE source directory.
+6.  Launch the IDE from the graphical desktop and test normal operation.
 
 ## Troubleshooting
 
