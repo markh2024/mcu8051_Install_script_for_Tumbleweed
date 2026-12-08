@@ -479,8 +479,7 @@ xterm -hold -e stcgal-program [options] project.hex
 The actual executable is whichever launcher was found (custom first, standard second). The held-open xterm displays the programmer session. The plugin reports errors if xterm or the programmer executable cannot be found or the process cannot be started.
 
 ### STC programmer flash flowchart
-
-```mermaid
+```
 flowchart TD
     A[Check stcgal command] --> B{Found on PATH?}
     B -->|Yes| H[Run stcgal -V]
@@ -510,7 +509,6 @@ flowchart TD
     H1 -->|Yes| K[Report verified executable]
     H1 -->|No| ERR4["Error: stcgal broken or missing dependencies"]
 ```
-
 
 ## Serial terminal plugin: code and operation
 
