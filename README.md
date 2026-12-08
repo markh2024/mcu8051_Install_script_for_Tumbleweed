@@ -13,10 +13,11 @@ This is an exceptional IDE  that simply need attention a long time ago
 - There are new additions  plug-ins  that make this all worth while 
 - Its taken me some two weeks solid every night till 2  to 3 am  to get this to perfection and its every students
  ,hobbyist's, professional developers dream come true 
-- The work I have out into this also begins to solve many issues with sales , places such as TEMU and Alli Express 
+- The work I have put into this also begins to solve many issues with sales , places such as TEMU and Alli Express
+- More importantly its solves yours  as students , and or many others and it  means you can use it now  
 
 ####   It needed only effort , time  and I want too 
-####   Enjoy Merry Xmas to all universally  and now go and create 
+####   Enjoy Merry Xmas to all,  universally  and now go and create 
 
 
 This repository contains a guided installer and maintenance utility for MCU 8051 IDE, together with two hardware plugins and a separate manager for the customised `stcgal` programmer.
