@@ -178,6 +178,10 @@ The submenu keeps its published option numbers rather than renumbering them from
 
 ### STCGAL submenu
 
+<p align="center">
+  <img src="stcgaldiag.png" width="382px" height ="357px" alt="The Stcgal setup sub men"  />
+</p>
+
 Option 7 in the main menu opens a separate programmer submenu:
 
 | Option | Operation | Behaviour |
