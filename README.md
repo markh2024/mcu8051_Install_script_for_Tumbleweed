@@ -623,25 +623,26 @@ The current manager expects this custom package source tree to exist already; it
 
 ```mermaid
 flowchart TD
-    A[Start STCGAL manager] --> B[Resolve standard stcgal executable]
-    B --> C[Resolve Python interpreter and package directory]
-    C --> D{Environment usable?}
-    D -->|No| E[Exit with installation guidance]
-    D -->|Yes| F[Display manager menu]
-    F --> G{Selected option}
-    G -->|1| H[Generate nine diagnostic reports]
-    G -->|2| I[Verify/apply custom source patch]
-    G -->|3| J[Create stcgal-custom launcher]
-    G -->|4| K[Test custom and standard installations]
-    G -->|5| L[Restore timestamped backups]
-    G -->|6| M[Remove tracked text reports]
-    G -->|0| N[Exit]
-    H --> F
-    I --> F
-    J --> F
-    K --> F
-    L --> F
-    M --> F
+    A["Check stcgal command"] --> B{"Found on PATH?"}
+
+    B -->|Yes| H["Run stcgal -V"]
+    B -->|No| C["Read pipx environment"]
+
+    C --> D["Try pipx expose stcgal"]
+    D --> E{"Command restored?"}
+
+    E -->|Yes| H
+    E -->|No| F["Check venvs/stcgal/bin/stcgal"]
+
+    F --> G{"Executable exists and link can be made?"}
+
+    G -->|Yes| H
+    G -->|No| I["Install stcgal[usb] with pipx"]
+
+    I --> J["Restore/check command"]
+    J --> H
+
+    H --> K["Report verified executable"]
 ```
 
 ## How the custom parity and stop-bit patch works
