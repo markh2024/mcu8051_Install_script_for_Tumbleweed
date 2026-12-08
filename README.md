@@ -560,6 +560,8 @@ flowchart TD
 
 ## STCGAL customisation manager
 
+
+
 `stcgal_menu_manager.sh` is deliberately kept separate from the main installer. The main installer launches it from the same directory. It discovers the installed standard `stcgal` executable, follows its Python shebang where possible, identifies the interpreter that can import `stcgal`, and asks Python's import machinery for the actual package directory. This supports different Python minor versions and `lib`/`lib64` layouts.
 
 At startup it requires a usable standard STCGAL installation, because it needs that installation to locate the matching Python environment and package source. If the standard command or pipx environment cannot be found, it tells the user to run the main installer first.
