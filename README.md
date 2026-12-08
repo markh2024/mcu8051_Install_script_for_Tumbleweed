@@ -482,26 +482,35 @@ The actual executable is whichever launcher was found (custom first, standard se
 
 ```mermaid
 flowchart TD
-    A[Press Program chip] --> B{Active IDE project?}
-    B -->|No| X[Show no-project message]
-    B -->|Yes| C[Read project directory and configured main file]
-    C --> D{Main file configured?}
-    D -->|Yes| E[Resolve source path]
-    D -->|No| F[Inspect project file list]
-    F --> G{Exactly one C or ASM source?}
-    G -->|No source| Y[Report source not found]
-    G -->|Multiple| Z[Ask user to configure main file]
-    G -->|One| E
-    E --> H[Derive matching .hex path]
-    H --> I{HEX exists?}
-    I -->|No| J[Compile project first]
-    I -->|Yes| K[Find xterm and stcgal launcher]
-    K --> L[Show port, baud, parity and stop-bit settings]
-    L --> M{User selects Yes?}
-    M -->|No| N[Cancel without programming]
-    M -->|Yes| O[Validate serial port and numeric settings]
-    O --> P[Launch stcgal in xterm]
+    A[Check stcgal command] --> B{Found on PATH?}
+    B -->|Yes| H[Run stcgal -V]
+    B -->|No| C[Read pipx environment]
+    
+    C --> C1{pipx available?}
+    C1 -->|No| ERR1["Error: pipx not installed"]
+    C1 -->|Yes| D[Try pipx expose stcgal]
+    
+    D --> E{Command restored?}
+    E -->|Yes| H
+    E -->|No| F["Check venvs/stcgal/bin/stcgal"]
+    
+    F --> G{Executable exists and link can be made?}
+    G -->|Yes| H
+    G -->|No| I["Install stcgal[usb] with pipx"]
+    
+    I --> I1{Install succeeded?}
+    I1 -->|No| ERR2["Error: Installation failed"]
+    I1 -->|Yes| J["Restore or check command"]
+    
+    J --> J1{Command accessible?}
+    J1 -->|No| ERR3["Error: PATH or symlink failure"]
+    J1 -->|Yes| H
+    
+    H --> H1{Exit code 0?}
+    H1 -->|Yes| K[Report verified executable]
+    H1 -->|No| ERR4["Error: stcgal broken or missing dependencies"]
 ```
+
 
 ## Serial terminal plugin: code and operation
 
