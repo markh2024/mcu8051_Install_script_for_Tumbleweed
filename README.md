@@ -19,7 +19,9 @@ This is an exceptional IDE  that simply need attention a long time ago
 ####   It needed only effort , time  and I want too 
 ####   Enjoy Merry Xmas to all,  universally  and now go and create 
 
-
+<p align="center">
+  <img src="menu.png" width="507px" height ="607px" alt="The bash Main Menu"  />
+</p>
 This repository contains a guided installer and maintenance utility for MCU 8051 IDE, together with two hardware plugins and a separate manager for the customised `stcgal` programmer.
 
 The scripts are designed for **openSUSE (including Tumbleweed/Leap) and Debian/Ubuntu**. They use the distribution package manager (`zypper` or `apt-get`) for system dependencies and `pipx` for the standard Python `stcgal` application.
