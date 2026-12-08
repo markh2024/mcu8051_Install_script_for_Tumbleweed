@@ -23,9 +23,12 @@ This is an exceptional IDE  that simply need attention a long time ago
   <img src="menu.png" width="507px" height ="607px" alt="The bash Main Menu"  />
 </p>
 
-### The Hardware 
+### The Hardware Development board 
+
+Available from all express , ebay would you also credit Amazon
+
 <p align="center">
-  <img src="menu.png" width="507px" height ="607px" alt="The bash Main Menu"  />
+  <img src="mcudev.png" width="382px" height ="357px" alt="The bash Main Menu"  />
 </p>
 
 This repository contains a guided installer and maintenance utility for MCU 8051 IDE, together with two hardware plugins and a separate manager for the customised `stcgal` programmer.
